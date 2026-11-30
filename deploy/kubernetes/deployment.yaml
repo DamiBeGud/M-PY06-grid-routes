@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ba-main-m-py06-r1
+  namespace: deployflow-test
+  labels: &id001
+    app.kubernetes.io/name: ba-main-m-py06-r1
+    app.kubernetes.io/managed-by: deployflow
+    app.kubernetes.io/instance: 788317f7-7d60-4103-9de4-6a1e09918da1
+spec:
+  replicas: 1
+  selector:
+    matchLabels: *id001
+  template:
+    metadata:
+      labels: *id001
+      annotations:
+        deployflow.io/config-sha256: 261144ec43b29b425b7d3fb00886d6b7365e1b16ff9604a9e84ff35faa92786d
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: ba-main-m-py06-r1
+        image: ghcr.io/damibegud/m-py06-grid-routes:e33e594be71b03558e76c2fb218bf42a9f8ebff7
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8206
+          name: http
+        envFrom:
+        - configMapRef:
+            name: ba-main-m-py06-r1-config
+        env: []
+        resources:
+          limits:
+            cpu: 500m
+            memory: 512Mi
+          requests:
+            cpu: 100m
+            memory: 128Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        readinessProbe:
+          httpGet:
+            path: /statusz
+            port: http
+        livenessProbe:
+          httpGet:
+            path: /statusz
+            port: http
